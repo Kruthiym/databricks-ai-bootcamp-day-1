@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Support Ticket System
+    </title>
+
+
+    <style>
+
+        /* ==================================================
+           GENERAL
+           ================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background: #f5f7fa;
+
+            color: #1f2937;
+        }
+
+
+        /* ==================================================
+           HEADER
+           ================================================== */
+
+        header {
+
+            background: #1f2937;
+
+            color: white;
+
+            padding: 18px 28px;
+        }
+
+
+        header h1 {
+
+            margin: 0;
+
+            font-size: 22px;
+        }
+
+
+        /* ==================================================
+           LAYOUT
+           ================================================== */
+
+        .container {
+
+            display: grid;
+
+            grid-template-columns:
+                360px 1fr;
+
+            min-height:
+                calc(100vh - 64px);
+        }
+
+
+        .sidebar {
+
+            background: white;
+
+            border-right:
+                1px solid #e5e7eb;
+
+            padding: 20px;
+
+            overflow-y: auto;
+        }
+
+
+        .main {
+
+            padding: 28px;
+
+            overflow-y: auto;
+        }
+
+
+        /* ==================================================
+           BUTTONS
+           ================================================== */
+
+        .button {
+
+            width: 100%;
+
+            padding: 11px 15px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            background: #2563eb;
+
+            color: white;
+
+            font-size: 14px;
+
+            cursor: pointer;
+        }
+
+
+        .button:hover {
+
+            background: #1d4ed8;
+        }
+
+
+        .button-secondary {
+
+            background: #6b7280;
+        }
+
+
+        .button-secondary:hover {
+
+            background: #4b5563;
+        }
+
+
+        /* ==================================================
+           TICKET LIST
+           ================================================== */
+
+        .ticket-list {
+
+            margin-top: 20px;
+        }
+
+
+        .ticket {
+
+            padding: 14px;
+
+            border:
+                1px solid #e5e7eb;
+
+            border-radius: 8px;
+
+            margin-bottom: 10px;
+
+            cursor: pointer;
+
+            background: white;
+        }
+
+
+        .ticket:hover {
+
+            background: #f9fafb;
+        }
+
+
+        .ticket.selected {
+
+            border-color: #2563eb;
+
+            background: #eff6ff;
+        }
+
+
+        .ticket-title {
+
+            font-weight: 600;
+
+            margin-bottom: 8px;
+        }
+
+
+        .ticket-meta {
+
+            font-size: 12px;
+
+            color: #6b7280;
+        }
+
+
+        /* ==================================================
+           STATUS
+           ================================================== */
+
+        .status {
+
+            display: inline-block;
+
+            padding: 4px 8px;
+
+            border-radius: 999px;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            margin-top: 8px;
+        }
+
+
+        .status-open {
+
+            background: #dcfce7;
+
+            color: #166534;
+        }
+
+
+        .status-in_progress {
+
+            background: #fef3c7;
+
+            color: #92400e;
+        }
+
+
+        .status-resolved {
+
+            background: #e5e7eb;
+
+            color: #374151;
+        }
+
+
+        /* ==================================================
+           TICKET DETAILS
+           ================================================== */
+
+        .detail-header {
+
+            background: white;
+
+            border-radius: 10px;
+
+            padding: 22px;
+
+            border:
+                1px solid #e5e7eb;
+        }
+
+
+        .detail-header h2 {
+
+            margin-top: 0;
+
+            margin-bottom: 8px;
+        }
+
+
+        .detail-meta {
+
+            color: #6b7280;
+
+            font-size: 14px;
+        }
+
+
+        .section {
+
+            background: white;
+
+            margin-top: 20px;
+
+            padding: 22px;
+
+            border-radius: 10px;
+
+            border:
+                1px solid #e5e7eb;
+        }
+
+
+        .section h3 {
+
+            margin-top: 0;
+        }
+
+
+        /* ==================================================
+           MESSAGES
+           ================================================== */
+
+        .message {
+
+            border-left:
+                3px solid #d1d5db;
+
+            padding: 10px 14px;
+
+            margin-bottom: 15px;
+
+            background: #f9fafb;
+        }
+
+
+        .message-author {
+
+            font-weight: 600;
+
+            margin-bottom: 5px;
+        }
+
+
+        .message-time {
+
+            color: #9ca3af;
+
+            font-size: 11px;
+
+            margin-top: 5px;
+        }
+
+
+        /* ==================================================
+           FORMS
+           ================================================== */
+
+        textarea,
+        input,
+        select {
+
+            width: 100%;
+
+            padding: 10px;
+
+            border:
+                1px solid #d1d5db;
+
+            border-radius: 6px;
+
+            font-size: 14px;
+
+            margin-top: 6px;
+
+            margin-bottom: 12px;
+        }
+
+
+        textarea {
+
+            min-height: 100px;
+
+            resize: vertical;
+        }
+
+
+        label {
+
+            font-size: 13px;
+
+            font-weight: 600;
+        }
+
+
+        .status-row {
+
+            display: flex;
+
+            gap: 10px;
+
+            align-items: end;
+        }
+
+
+        .status-row > div {
+
+            flex: 1;
+        }
+
+
+        .status-row .button {
+
+            width: auto;
+        }
+
+
+        /* ==================================================
+           EMPTY STATE
+           ================================================== */
+
+        .empty {
+
+            color: #6b7280;
+
+            text-align: center;
+
+            padding: 50px;
+        }
+
+
+        /* ==================================================
+           MODAL
+           ================================================== */
+
+        .modal {
+
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(0, 0, 0, 0.5);
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+
+        .modal-content {
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            width: 450px;
+
+            max-width: 90%;
+        }
+
+
+        .modal-actions {
+
+            display: flex;
+
+            gap: 10px;
+        }
+
+
+        /* ==================================================
+           MOBILE
+           ================================================== */
+
+        @media (max-width: 800px) {
+
+            .container {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .sidebar {
+
+                border-right: none;
+
+                border-bottom:
+                    1px solid #e5e7eb;
+            }
+
+
+            .status-row {
+
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+
+            .status-row .button {
+
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ======================================================
+     HEADER
+     ====================================================== -->
+
+<header>
+
+    <h1>
+        Support Ticket System
+    </h1>
+
+</header>
+
+
+<!-- ======================================================
+     MAIN LAYOUT
+     ====================================================== -->
+
+<div class="container">
+
+
+    <!-- ==================================================
+         LEFT SIDE - TICKETS
+         ================================================== -->
+
+    <aside class="sidebar">
+
+        <button
+            class="button"
+            onclick="openCreateTicketModal()"
+        >
+            + Create New Ticket
+        </button>
+
+
+        <div
+            id="ticketList"
+            class="ticket-list"
+        >
+
+            Loading tickets...
+
+        </div>
+
+    </aside>
+
+
+    <!-- ==================================================
+         RIGHT SIDE - DETAILS
+         ================================================== -->
+
+    <main class="main">
+
+        <div id="ticketDetails">
+
+            <div class="empty">
+
+                Select a ticket to view its details.
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ======================================================
+     CREATE TICKET MODAL
+     ====================================================== -->
+
+<div
+    id="createTicketModal"
+    class="modal"
+>
+
+    <div class="modal-content">
+
+        <h2>
+            Create New Ticket
+        </h2>
+
+
+        <label for="newTicketTitle">
+
+            Title
+
+        </label>
+
+
+        <input
+            id="newTicketTitle"
+            type="text"
+            placeholder="Describe the issue"
+        >
+
+
+        <label for="newTicketAuthor">
+
+            Created by
+
+        </label>
+
+
+        <input
+            id="newTicketAuthor"
+            type="text"
+            placeholder="your.email@example.com"
+        >
+
+
+        <div class="modal-actions">
+
+
+            <button
+                class="button"
+                onclick="createTicket()"
+            >
+
+                Create Ticket
+
+            </button>
+
+
+            <button
+                class="button button-secondary"
+                onclick="closeCreateTicketModal()"
+            >
+
+                Cancel
+
+            </button>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+    // ======================================================
+    // APPLICATION STATE
+    // ======================================================
+
+    let selectedTicketId = null;
+
+
+    // ======================================================
+    // API HELPER
+    // ======================================================
+
+    async function api(
+        url,
+        options = {}
+    ) {
+
+        const response =
+            await fetch(
+                url,
+                {
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    ...options
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Request failed"
+            );
+        }
+
+
+        return data;
+    }
+
+
+    // ======================================================
+    // LOAD ALL TICKETS
+    // ======================================================
+
+    async function loadTickets() {
+
+        const list =
+            document.getElementById(
+                "ticketList"
+            );
+
+
+        try {
+
+            const tickets =
+                await api(
+                    "/api/tickets"
+                );
+
+
+            if (tickets.length === 0) {
+
+                list.innerHTML = `
+                    <div class="empty">
+                        No tickets found.
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            list.innerHTML =
+                tickets.map(
+                    ticket => `
+
+                    <div
+                        class="
+                            ticket
+                            ${
+                                selectedTicketId ===
+                                ticket.ticket_id
+                                    ? "selected"
+                                    : ""
+                            }
+                        "
+                        onclick="
+                            selectTicket(
+                                ${ticket.ticket_id}
+                            )
+                        "
+                    >
+
+                        <div class="ticket-title">
+
+                            #${ticket.ticket_id}
+
+                            ${escapeHtml(
+                                ticket.title
+                            )}
+
+                        </div>
+
+
+                        <div class="ticket-meta">
+
+                            Created by:
+
+                            ${escapeHtml(
+                                ticket.created_by
+                            )}
+
+                        </div>
+
+
+                        <span
+                            class="
+                                status
+                                status-${ticket.status}
+                            "
+                        >
+
+                            ${formatStatus(
+                                ticket.status
+                            )}
+
+                        </span>
+
+                    </div>
+                `
+                ).join("");
+
+
+        } catch (error) {
+
+            list.innerHTML = `
+                <div style="color:red;">
+                    ${escapeHtml(
+                        error.message
+                    )}
+                </div>
+            `;
+        }
+    }
+
+
+    // ======================================================
+    // SELECT TICKET
+    // ======================================================
+
+    async function selectTicket(
+        ticketId
+    ) {
+
+        selectedTicketId =
+            ticketId;
+
+
+        await loadTickets();
+
+
+        await loadTicketDetails(
+            ticketId
+        );
+    }
+
+
+    // ======================================================
+    // LOAD TICKET DETAILS
+    // ======================================================
+
+    async function loadTicketDetails(
+        ticketId
+    ) {
+
+        const container =
+            document.getElementById(
+                "ticketDetails"
+            );
+
+
+        container.innerHTML = `
+            <div class="empty">
+                Loading ticket...
+            </div>
+        `;
+
+
+        try {
+
+            const data =
+                await api(
+                    `/api/tickets/${ticketId}`
+                );
+
+
+            const ticket =
+                data.ticket;
+
+
+            const messages =
+                data.messages;
+
+
+            container.innerHTML = `
+
+                <!-- ======================================
+                     TICKET HEADER
+                     ====================================== -->
+
+                <div class="detail-header">
+
+                    <h2>
+
+                        #${ticket.ticket_id}
+
+                        ${escapeHtml(
+                            ticket.title
+                        )}
+
+                    </h2>
+
+
+                    <div class="detail-meta">
+
+                        Created by:
+
+                        ${escapeHtml(
+                            ticket.created_by
+                        )}
+
+                        &nbsp; • &nbsp;
+
+                        Created:
+
+                        ${formatDate(
+                            ticket.created_at
+                        )}
+
+                    </div>
+
+
+                    <span
+                        class="
+                            status
+                            status-${ticket.status}
+                        "
+                    >
+
+                        ${formatStatus(
+                            ticket.status
+                        )}
+
+                    </span>
+
+                </div>
+
+
+                <!-- ======================================
+                     STATUS UPDATE
+                     ====================================== -->
+
+                <div class="section">
+
+                    <h3>
+                        Update Status
+                    </h3>
+
+
+                    <div class="status-row">
+
+                        <div>
+
+                            <label
+                                for="statusSelect"
+                            >
+                                Status
+                            </label>
+
+
+                            <select
+                                id="statusSelect"
+                            >
+
+                                <option
+                                    value="open"
+                                    ${
+                                        ticket.status ===
+                                        "open"
+                                            ? "selected"
+                                            : ""
+                                    }
+                                >
+                                    Open
+                                </option>
+
+
+                                <option
+                                    value="in_progress"
+                                    ${
+                                        ticket.status ===
+                                        "in_progress"
+                                            ? "selected"
+                                            : ""
+                                    }
+                                >
+                                    In Progress
+                                </option>
+
+
+                                <option
+                                    value="resolved"
+                                    ${
+                                        ticket.status ===
+                                        "resolved"
+                                            ? "selected"
+                                            : ""
+                                    }
+                                >
+                                    Resolved
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <button
+                            class="button"
+                            onclick="updateStatus()"
+                        >
+
+                            Update Status
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     MESSAGES
+                     ====================================== -->
+
+                <div class="section">
+
+                    <h3>
+
+                        Messages
+                        (${messages.length})
+
+                    </h3>
+
+
+                    <div id="messages">
+
+                        ${
+                            messages.length === 0
+
+                                ? `
+                                    <p>
+                                        No messages yet.
+                                    </p>
+                                  `
+
+                                : messages
+                                    .map(
+                                        message => `
+
+                                        <div
+                                            class="message"
+                                        >
+
+                                            <div
+                                                class="
+                                                    message-author
+                                                "
+                                            >
+
+                                                ${escapeHtml(
+                                                    message.author
+                                                )}
+
+                                            </div>
+
+
+                                            <div>
+
+                                                ${escapeHtml(
+                                                    message.message_text
+                                                )}
+
+                                            </div>
+
+
+                                            <div
+                                                class="
+                                                    message-time
+                                                "
+                                            >
+
+                                                ${formatDate(
+                                                    message.created_at
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                    `
+                                    )
+                                    .join("")
+                        }
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     ADD MESSAGE
+                     ====================================== -->
+
+                <div class="section">
+
+                    <h3>
+                        Add Message
+                    </h3>
+
+
+                    <label
+                        for="messageAuthor"
+                    >
+
+                        Author
+
+                    </label>
+
+
+                    <input
+                        id="messageAuthor"
+                        type="text"
+                        placeholder="your.email@example.com"
+                    >
+
+
+                    <label
+                        for="messageText"
+                    >
+
+                        Message
+
+                    </label>
+
+
+                    <textarea
+                        id="messageText"
+                        placeholder="Enter your message..."
+                    ></textarea>
+
+
+                    <button
+                        class="button"
+                        onclick="addMessage()"
+                    >
+
+                        Add Message
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+        } catch (error) {
+
+            container.innerHTML = `
+                <div style="color:red;">
+                    ${escapeHtml(
+                        error.message
+                    )}
+                </div>
+            `;
+        }
+    }
+
+
+    // ======================================================
+    // CREATE TICKET
+    // ======================================================
+
+    async function createTicket() {
+
+        const title =
+            document.getElementById(
+                "newTicketTitle"
+            )
+            .value
+            .trim();
+
+
+        const createdBy =
+            document.getElementById(
+                "newTicketAuthor"
+            )
+            .value
+            .trim();
+
+
+        if (!title || !createdBy) {
+
+            alert(
+                "Please enter both a title and creator."
+            );
+
+            return;
+        }
+
+
+        try {
+
+            const ticket =
+                await api(
+                    "/api/tickets",
+                    {
+                        method: "POST",
+
+                        body: JSON.stringify({
+                            title: title,
+                            created_by: createdBy
+                        })
+                    }
+                );
+
+
+            closeCreateTicketModal();
+
+
+            document.getElementById(
+                "newTicketTitle"
+            ).value = "";
+
+
+            document.getElementById(
+                "newTicketAuthor"
+            ).value = "";
+
+
+            selectedTicketId =
+                ticket.ticket_id;
+
+
+            await loadTickets();
+
+
+            await loadTicketDetails(
+                ticket.ticket_id
+            );
+
+
+        } catch (error) {
+
+            alert(
+                error.message
+            );
+        }
+    }
+
+
+    // ======================================================
+    // ADD MESSAGE
+    // ======================================================
+
+    async function addMessage() {
+
+        if (!selectedTicketId) {
+
+            return;
+        }
+
+
+        const author =
+            document.getElementById(
+                "messageAuthor"
+            )
+            .value
+            .trim();
+
+
+        const messageText =
+            document.getElementById(
+                "messageText"
+            )
+            .value
+            .trim();
+
+
+        if (!author || !messageText) {
+
+            alert(
+                "Please enter both author and message."
+            );
+
+            return;
+        }
+
+
+        try {
+
+            await api(
+                `/api/tickets/${selectedTicketId}/messages`,
+                {
+                    method: "POST",
+
+                    body: JSON.stringify({
+                        author: author,
+                        message_text:
+                            messageText
+                    })
+                }
+            );
+
+
+            document.getElementById(
+                "messageText"
+            ).value = "";
+
+
+            await loadTicketDetails(
+                selectedTicketId
+            );
+
+
+        } catch (error) {
+
+            alert(
+                error.message
+            );
+        }
+    }
+
+
+    // ======================================================
+    // UPDATE STATUS
+    // ======================================================
+
+    async function updateStatus() {
+
+        if (!selectedTicketId) {
+
+            return;
+        }
+
+
+        const status =
+            document.getElementById(
+                "statusSelect"
+            ).value;
+
+
+        try {
+
+            await api(
+                `/api/tickets/${selectedTicketId}/status`,
+                {
+                    method: "PATCH",
+
+                    body: JSON.stringify({
+                        status: status
+                    })
+                }
+            );
+
+
+            await loadTickets();
+
+
+            await loadTicketDetails(
+                selectedTicketId
+            );
+
+
+        } catch (error) {
+
+            alert(
+                error.message
+            );
+        }
+    }
+
+
+    // ======================================================
+    // MODAL
+    // ======================================================
+
+    function openCreateTicketModal() {
+
+        document.getElementById(
+            "createTicketModal"
+        ).style.display = "flex";
+    }
+
+
+    function closeCreateTicketModal() {
+
+        document.getElementById(
+            "createTicketModal"
+        ).style.display = "none";
+    }
+
+
+    // ======================================================
+    // FORMAT STATUS
+    // ======================================================
+
+    function formatStatus(
+        status
+    ) {
+
+        switch (status) {
+
+            case "open":
+                return "Open";
+
+            case "in_progress":
+                return "In Progress";
+
+            case "resolved":
+                return "Resolved";
+
+            default:
+                return status;
+        }
+    }
+
+
+    // ======================================================
+    // FORMAT DATE
+    // ======================================================
+
+    function formatDate(
+        value
+    ) {
+
+        if (!value) {
+
+            return "";
+        }
+
+
+        return new Date(value)
+            .toLocaleString();
+    }
+
+
+    // ======================================================
+    // HTML ESCAPING
+    // ======================================================
+
+    function escapeHtml(
+        value
+    ) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+
+            return "";
+        }
+
+
+        return String(value)
+
+            .replaceAll(
+                "&",
+                "&amp;"
+            )
+
+            .replaceAll(
+                "<",
+                "&lt;"
+            )
+
+            .replaceAll(
+                ">",
+                "&gt;"
+            )
+
+            .replaceAll(
+                '"',
+                "&quot;"
+            )
+
+            .replaceAll(
+                "'",
+                "&#039;"
+            );
+    }
+
+
+    // ======================================================
+    // INITIALIZE APPLICATION
+    // ======================================================
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        async function() {
+
+            await loadTickets();
+
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>
